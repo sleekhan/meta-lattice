@@ -112,7 +112,10 @@ Commands:
   communities              Louvain Community Detection: Find topological clusters & boundary drift
                            Options: --min-size <n>, --no-sync, --json
   adr <action>             Architecture Decision Records: Manage ADRs across agent sessions
-                           Actions: list, get <id>, create --title "..." --decision "...", delete <id>
+                           Actions: list [--status s] [--tag t], get <id>,
+                                    create --title "..." --decision "...",
+                                    update <id> [--status s] [--superseded-by ADR-0002],
+                                    delete <id>
   audit                    Architecture Boundary Auditor: Check circular dependencies & layer violations
                            Options: --file <path>, --no-sync, --json
   blast <target>           Blast Radius Estimator: Simulate ripple effects and breaking changes
@@ -697,7 +700,12 @@ func runADR(args []string) {
 
 	switch strings.ToLower(action) {
 	case "list":
-		all := am.List("", "")
+		fs := flag.NewFlagSet("adr-list", flag.ExitOnError)
+		status := fs.String("status", "", "Filter by status (proposed, accepted, deprecated, superseded)")
+		tag := fs.String("tag", "", "Filter by tag")
+		_ = fs.Parse(args[1:])
+
+		all := am.List(*status, *tag)
 		if asJSON {
 			printJSON(all)
 			return
@@ -765,6 +773,58 @@ func runADR(args []string) {
 			return
 		}
 		fmt.Printf("\n[✓] Created %s: %s\n", rec.ID, rec.Title)
+
+	case "update":
+		if len(args) < 2 {
+			fmt.Println("Error: ADR ID or number is required.")
+			return
+		}
+		fs := flag.NewFlagSet("adr-update", flag.ExitOnError)
+		title := fs.String("title", "", "ADR title")
+		status := fs.String("status", "", "ADR status")
+		context := fs.String("context", "", "ADR context")
+		decision := fs.String("decision", "", "ADR decision")
+		consequences := fs.String("consequences", "", "ADR consequences")
+		tagsCSV := fs.String("tags", "", "Comma-separated tags")
+		supersededBy := fs.String("superseded-by", "", "Identifier of the superseding ADR")
+		_ = fs.Parse(args[2:])
+
+		opts := adr.UpdateADROptions{ID: args[1]}
+		fs.Visit(func(f *flag.Flag) {
+			switch f.Name {
+			case "title":
+				opts.Title = title
+			case "status":
+				opts.Status = status
+			case "context":
+				opts.Context = context
+			case "decision":
+				opts.Decision = decision
+			case "consequences":
+				opts.Consequences = consequences
+			case "superseded-by":
+				opts.SupersededBy = supersededBy
+			case "tags":
+				var tags []string
+				for _, t := range strings.Split(*tagsCSV, ",") {
+					if t = strings.TrimSpace(t); t != "" {
+						tags = append(tags, t)
+					}
+				}
+				opts.Tags = &tags
+			}
+		})
+
+		rec, err := am.Update(opts)
+		if err != nil {
+			fmt.Printf("Error: %s\n", err)
+			return
+		}
+		if asJSON {
+			printJSON(rec)
+			return
+		}
+		fmt.Printf("\n[✓] Updated %s: %s\n", rec.ID, rec.Title)
 
 	case "delete":
 		if len(args) < 2 {
