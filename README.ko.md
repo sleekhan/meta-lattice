@@ -424,6 +424,13 @@ Google Antigravity(IDE 및 CLI) 환경에서는 MCP 서버 연동과 더불어 *
 ./meta-lattice hook post-tool --file src/indexer/go_parser.go --json
 ```
 
+### 📚 더 읽을거리
+
+| 문서 | 내용 |
+| :--- | :--- |
+| [사용 시나리오 쿡북](docs/usage-scenarios.ko.md) | 저장소 온보딩, 코드 탐색, 안전한 리팩터링, CI 아키텍처 게이트, 테스트 범위 선별, 에이전트 훅 단계별 레시피 |
+| [실용성·성능 백서](docs/utility-and-performance.ko.md) | 각 메커니즘의 동작 원리와 측정된 토큰/시간 수치 |
+
 ---
 
 ## 🤖 AI 에이전트 연동 (MCP Tools)

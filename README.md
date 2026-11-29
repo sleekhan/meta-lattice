@@ -424,6 +424,13 @@ Register in the project root's [`.agents/mcp_config.json`](file:///.agents/mcp_c
 ./meta-lattice hook post-tool --file src/indexer/go_parser.go --json
 ```
 
+### 📚 Further reading
+
+| Document | What it covers |
+| :--- | :--- |
+| [Usage Scenarios Cookbook](docs/usage-scenarios.md) | Step-by-step recipes: onboarding a repo, finding code, safe refactors, CI architecture gates, test scoping, agent hooks |
+| [Utility & Performance Whitepaper](docs/utility-and-performance.md) | Why the mechanisms work, with measured token/time numbers |
+
 ---
 
 ## 🤖 AI Agent Integration (MCP Tools)
